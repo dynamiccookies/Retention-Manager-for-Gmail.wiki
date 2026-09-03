@@ -1,5 +1,3 @@
-# Technical Reference
-
 This page documents internal behavior for maintainers and advanced manual installers. Normal users should manage settings through the Gmail sidebar and Advanced Settings.
 
 ## Application files
