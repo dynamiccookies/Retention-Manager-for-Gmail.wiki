@@ -1,5 +1,3 @@
-# Troubleshooting
-
 Start with the symptom below. If the listed resolution does not work, enable verbose logging and collect the failed Apps Script execution details before opening an issue.
 
 ## Sidebar icon does not appear
