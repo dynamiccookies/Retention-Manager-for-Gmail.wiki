@@ -1,5 +1,3 @@
-# Getting Started
-
 Complete the [Installation](Installation) guide before using this page.
 
 ## Open the Gmail sidebar
