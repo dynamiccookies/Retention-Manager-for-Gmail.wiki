@@ -1,5 +1,3 @@
-# Installation
-
 This page covers the complete manual installation. Instructions for configuring and using the application begin in [Getting Started](Getting-Started).
 
 ## Requirements
