@@ -1,5 +1,3 @@
-# Retention Manager for Gmail™
-
 Retention Manager for Gmail™ automatically moves Gmail messages to Trash after a retention period defined by a Gmail label.
 
 Gmail filters decide **which conversations receive a retention policy**. Retention Manager decides **when those conversations expire**.
