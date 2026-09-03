@@ -1,5 +1,3 @@
-# Updating and Uninstalling
-
 Manual installations are updated by replacing the three Apps Script files and creating a new version of the existing web-app deployment.
 
 ## Before updating
