@@ -1,5 +1,3 @@
-# Settings and Administration
-
 The Gmail sidebar provides the basic controls needed for normal use. The private Advanced Settings page contains the complete configuration, status history, backups, filter cleanup, and diagnostics.
 
 ## Gmail sidebar
