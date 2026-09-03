@@ -1,5 +1,3 @@
-# Frequently Asked Questions
-
 ## Does the application permanently delete messages?
 
 No. It moves eligible active messages to Gmail Trash. Gmail controls permanent deletion from Trash.
