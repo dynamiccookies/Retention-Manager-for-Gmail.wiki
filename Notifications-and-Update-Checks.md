@@ -1,5 +1,3 @@
-# Notifications and Update Checks
-
 Retention Manager sends deletion summaries to the Gmail account that owns the installation. It can also send a one-time update-only notice when a newer release is available and no deletion summary is produced.
 
 ## Deletion summaries
