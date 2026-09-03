@@ -1,5 +1,3 @@
-# Schedules and Time Zones
-
 Retention Manager uses a managed Apps Script trigger to run scans automatically. The schedule can be created, changed, repaired, or disabled from the Gmail sidebar or Advanced Settings.
 
 ## Retention period versus scan frequency
