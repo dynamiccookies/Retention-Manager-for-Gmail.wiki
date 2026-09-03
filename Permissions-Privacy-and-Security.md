@@ -1,5 +1,3 @@
-# Permissions, Privacy, and Security
-
 Retention Manager for Gmail™ runs inside the user’s Google Apps Script project. Its permissions support Gmail retention processing, managed schedules, private administration, and optional update checks.
 
 ## Gmail access
