@@ -1,5 +1,3 @@
-# Gmail Filters and Filter Cleanup
-
 Gmail filters automatically apply retention labels to messages matching a sender, recipient, subject, or other Gmail search criterion.
 
 ## Create a retention filter
