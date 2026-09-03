@@ -1,5 +1,3 @@
-# Retention Labels and Processing
-
 Retention Manager processes only Gmail conversations carrying a valid retention-policy label beneath the configured root label.
 
 ## Label format
