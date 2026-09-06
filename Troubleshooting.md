@@ -1,204 +1,115 @@
-Start with the symptom below. If the listed resolution does not work, enable verbose logging and collect the failed Apps Script execution details before opening an issue.
+Start with the symptom below. If the resolution does not work, enable verbose logging, reproduce the problem once, and collect the failed Apps Script execution details before opening an issue.
 
 ## Sidebar icon does not appear
 
-**Likely causes:** The add-on test deployment is not installed, Gmail was not refreshed, or an older deployment is still installed.
-
-**Resolution:**
-
 1. Open **Deploy → Test deployments** in the correct Apps Script project.
-2. Confirm that the Google Workspace add-on is installed.
+2. Confirm that the Google Workspace add-on test deployment is installed.
 3. Refresh Gmail completely.
-4. Check Gmail's right sidebar and expand it if collapsed.
-5. Remove obsolete test deployments if duplicate icons appear.
+4. Expand Gmail's right sidebar if it is collapsed.
+5. Uninstall obsolete test deployments if duplicate icons appear.
 
-## Sidebar says “Content can’t be loaded”
+## Sidebar says “Content can't be loaded”
 
-**Likely causes:** Authorization is incomplete, the manifest and source files are from different versions, or Gmail still has an obsolete add-on deployment cached.
-
-**Resolution:**
-
-1. Confirm all three files came from the same release.
+1. Confirm `retention-manager.gs` and `appsscript.json` came from the same release.
 2. Save the Apps Script project.
-3. Reinstall the add-on test deployment.
+3. Uninstall and reinstall the add-on test deployment.
 4. Refresh Gmail.
 5. Approve any requested permissions.
-6. Review the latest failed Apps Script execution for the specific error.
+6. Review the latest failed Apps Script execution.
 
-## Advanced Settings button is missing
-
-**Likely cause:** The one-time setup trigger has not yet stored the active web-app URL.
-
-**Resolution:**
-
-1. Confirm that a versioned web-app deployment exists and remains active.
-2. Open the web-app URL once while signed into the owning account.
-3. Refresh Gmail.
-4. Reopen or refresh the sidebar.
-
-The installer should not manually paste the URL or run a setup function.
-
-## Advanced Settings opens a Google Drive error
-
-**Likely causes:** The active web-app deployment was archived, the deployment has not been updated, or Google selected the wrong account in a multi-account browser session.
-
-**Resolution:**
-
-1. Open **Deploy → Manage deployments**.
-2. Confirm that the web-app deployment is active.
-3. Confirm that it executes as the owner and is limited to the owner.
-4. Open its URL while signed into the owning account.
-5. Refresh Gmail and retry.
-
-## Multiple Google accounts cause an access error
-
-Google Apps Script does not reliably support simultaneous multi-login for this web-app flow. Adding `authuser` to the URL does not consistently resolve the account selection.
-
-Sign out of the other Google accounts and retry with only the owning account signed in. Alternatively, use an Incognito or private window signed into only that account.
+Version 0.8.0 does not require `admin.html`, an Advanced Settings URL, or a web-app deployment.
 
 ## Authorization is requested again
 
-A new release may add a Google service or permission. Replace the complete manifest, review the requested access, and approve it before depending on scheduled scans.
+A new release may add a Google service or permission. Replace the complete manifest and approve the requested access before depending on scheduled scans.
 
-If authorization appears unexpectedly without an update, confirm that the Apps Script project and deployment belong to the same account.
+## Schedule cannot be saved or repaired
 
-## Schedule trigger could not be created
-
-**Likely causes:** The account has reached its Apps Script trigger limit, duplicate obsolete triggers exist, or authorization is incomplete.
-
-**Resolution:**
+The account or project may have reached its time-driven trigger limit, or older development versions may have left obsolete triggers.
 
 1. Open Apps Script **Triggers**.
-2. Review triggers owned by the project.
-3. Remove obsolete or duplicate triggers you recognize.
-4. Open Advanced Settings and use **Repair schedule**.
-5. Save the schedule again.
+2. Review triggers owned by this project.
+3. Remove obsolete or duplicate Retention Manager triggers you recognize.
+4. Open **Schedule** in the Gmail card.
+5. Select **Repair Schedule**.
+6. Save the schedule again.
 
 Do not delete an unfamiliar trigger belonging to another project.
 
-## “Too many time-based triggers” appears
-
-The Google account or Apps Script project has reached its trigger quota. Remove obsolete triggers, especially those left by older installations or failed tests, then repair the schedule.
-
 ## A scheduled scan did not run at the exact time
 
-Apps Script schedules use approximate trigger windows. A daily 5:00 AM setting does not guarantee execution at precisely 5:00 AM. Compare the actual run with the range displayed by the sidebar.
+Apps Script schedules use approximate trigger windows. A daily 5:00 AM setting does not guarantee execution at precisely 5:00 AM. Compare the actual run with the range displayed by the card.
 
-If no execution occurred within a reasonable period, review trigger health in Advanced Settings.
+## A scan is temporarily paused
 
-## Run Now remains queued
+Gmail applies a rolling per-user quota. The card displays an approximate resume delay rounded up to the next five seconds. Retention Manager resumes automatically; do not repeatedly start another scan.
 
-The sidebar queues a background trigger. Refresh the card after a short wait.
+## Run Retention Scan remains queued
 
-If it remains queued:
+1. Refresh the card after a short wait.
+2. Check Apps Script **Executions** for a started or failed run.
+3. Confirm authorization is complete.
+4. Review this project's trigger list.
+5. Repair the schedule if its page reports an unhealthy trigger.
 
-1. Check Apps Script executions for a started or failed run.
-2. Check the project’s trigger list for the one-time trigger.
-3. Confirm that authorization is complete.
-4. Repair the schedule if the administration page reports unhealthy triggers.
+## Continue Retention Scan appears
 
-The application prevents another Run Now request while a run is queued or active.
-
-## A scan exceeded the execution-time limit
-
-Apps Script imposes execution limits. The next run can recover a pending deletion report and report messages that actually reached Trash before the interruption.
-
-For a very large mailbox:
-
-- Run the scan again after recovery completes.
-- Use a more frequent schedule so fewer messages accumulate between runs.
-- Review execution logs for repeated Gmail API failures.
+The previous execution saved a continuation checkpoint after reaching a safe runtime boundary or recoverable interruption. Selecting **Continue Retention Scan** resumes from that checkpoint rather than starting over. The next scheduled run can also resume pending work.
 
 ## Starter labels were not created
 
-Starter labels are created only when the configured root label does not exist.
-
-If `Retention` already exists, create the desired child labels manually or remove the empty root label and run the scan again. The application does not continuously recreate starter labels.
+Starter labels are created only when the configured root label does not exist. If `Retention` already exists, create the desired children manually or remove the empty root and run the scan again.
 
 ## No valid retention labels were found
 
-Confirm that each policy label:
-
-- Begins with the configured root label
-- Contains a positive integer
-- Uses a supported unit
-- Uses `min` or a longer alias for minutes rather than `m`
+Confirm that each policy label begins with the configured root, contains a positive integer, and uses a supported unit. Use `min` for minutes because `m` means months.
 
 Valid examples:
 
 ```text
 Retention/12hrs
-Retention/12 hours
 Retention/7d
 Retention/6 months
 ```
-
-Run `runRetentionLabelDiagnostics()` with verbose logging enabled to see how labels are parsed.
 
 ## Messages were not moved to Trash
 
 Check:
 
-- The conversation has a valid retention label.
-- The newest message is older than the retention period.
-- A newer reply did not reset the conversation’s clock.
-- Another longer retention policy is not winning.
-- The scan completed rather than remaining queued, skipped, or failed.
-- The message is not one of the application's system notifications being handled silently.
+- The message carries a valid retention label.
+- **Protect starred messages** is not excluding it.
+- In Message mode, the directly labeled message itself is old enough.
+- In Thread mode, the conversation's newest message is old enough.
+- A longer retention policy is not still active.
+- The scan completed rather than remaining queued, paused, or failed.
 
-## A Trash link opens the wrong Gmail account
+## The scan result and deletion-summary count differ
 
-The application builds links with the owning Gmail address instead of a browser-specific `/u/0/` index. Confirm that the target account is signed into the browser opening the link.
+Version 0.8.0 reports ordinary messages moved to Trash separately from expired Retention Manager notifications cleaned up. Only the ordinary-message count belongs in the deletion summary. If the labels differ, verify that both files came from the same release and review the execution log.
 
 ## A pending deletion report could not be recovered
 
-Install the latest version of all three application files and update the active web-app deployment. Earlier development builds could reconstruct a compressed report without the MIME type required by Apps Script.
-
-Do not manually delete Script Properties before reviewing the execution log and confirming whether messages were moved to Trash.
+Install the latest `retention-manager.gs` and `appsscript.json` from the same release. Do not manually erase User Properties before reviewing the execution log because they may contain recoverable report state.
 
 ## No update notice appears
 
-Confirm that:
+Confirm **Check for updates** is enabled and a newer published semantic-version release exists. GitHub failures do not stop retention processing and may temporarily suppress an update notice.
 
-- **Check for updates** is enabled.
-- A newer published release exists.
-- The release tag uses semantic versioning such as `v0.7.0`.
-- GitHub is reachable and has not rate-limited the request.
+## Filter Cleanup cannot remove or restore filters
 
-GitHub failures do not stop retention processing and may suppress the notice temporarily.
-
-## Filter cleanup could not remove original filters
-
-Do not repeat the merge immediately. Use **Undo last merge**, inspect Gmail filters for duplicates, and refresh the analysis.
-
-If deletion repeatedly fails, confirm that the complete manifest is installed and Gmail filter-management permission was approved.
-
-## Undo could not remove the combined filter
-
-Review Gmail filters manually. Compare them with the JSON backup downloaded during the merge. Preserve at least one filter providing the intended retention coverage before removing duplicates.
+Do not repeat the merge immediately. Use **Undo last merge**, inspect Gmail filters for duplicates, and refresh the analysis. Preserve at least one filter providing the intended retention coverage.
 
 ## Enable verbose logging
 
-1. Open Advanced Settings.
-2. Expand **System settings**.
-3. Enable verbose logging.
-4. Save changes.
-5. Reproduce the problem once.
-6. Open Apps Script **Executions** and review the failed or completed execution.
-7. Disable verbose logging afterward.
+1. Open **System Settings**.
+2. Enable **Verbose diagnostic logging**.
+3. Save changes.
+4. Reproduce the problem once.
+5. Open Apps Script **Executions** and review the execution.
+6. Disable verbose logging afterward.
 
-Verbose logs may contain message subjects, label names, and conversation IDs.
+Verbose logs may contain message subjects, label names, conversation IDs, and message IDs.
 
 ## Open a useful bug report
 
-Include:
-
-- Installed application version
-- Whether the action came from the sidebar, administration page, or schedule
-- Exact error text
-- Approximate failure time and time zone
-- Relevant execution-log entries
-- Expected and actual behavior
-- Steps that reproduce the problem
-
-Remove private message content, email addresses, subjects, and account identifiers before posting logs publicly.
+Include the installed version, processing mode, triggering action, exact error, approximate time and time zone, relevant log entries, expected behavior, actual behavior, and reproduction steps. Remove private content, addresses, subjects, and identifiers before posting logs publicly.

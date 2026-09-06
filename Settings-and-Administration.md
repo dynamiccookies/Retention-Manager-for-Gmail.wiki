@@ -1,123 +1,78 @@
-The Gmail sidebar provides the basic controls needed for normal use. The private Advanced Settings page contains the complete configuration, status history, backups, filter cleanup, and diagnostics.
+All administration is performed in the native Gmail sidebar. Select a menu item on the home card to open its settings page, then use the back arrow to return.
 
-## Gmail sidebar
+## Home card
 
-The sidebar displays:
+The Retention Scan panel displays the current status, Started time, live progress, messages moved, expired system notifications cleaned up, elapsed time, estimated completion, and the action appropriate to the current state.
 
-- Schedule state
-- Last run and result
-- Next expected trigger range
-- Runtime details for queued or running scans
-- Schedule controls
-- Root retention label
-- **Save Settings**
-- **Run Now**
-- **Advanced Settings**
-- Installed version linked to the matching GitHub release
+The home card also displays the managed schedule, next run, last recorded error, and menu items for every settings area.
 
-Use **Refresh** after starting a run to update elapsed time and completion status.
+## Retention Rules
 
-## Administration dashboard
+### Processing mode
 
-The top dashboard displays:
+- **Message mode — Recommended:** Each directly labeled message expires independently.
+- **Thread mode:** The newest message controls the entire conversation.
 
-- Current application status
-- Saved schedule
-- Last successful scan
-- Last recorded error
+See [Retention Labels and Processing](Retention-Labels-and-Processing) before changing an existing installation's mode.
 
-The last successful scan separates its run time, conversations reviewed, messages moved, and total emails sent. Archive counts and warnings appear when applicable.
+### Archive when labeled
 
-## Email notification settings
+Removes the Inbox label from directly retention-labeled messages before expiration. This is off by default.
 
-### Notification email subject prefix
+### Protect starred messages
 
-Controls the text placed before the deletion count. The default is:
+Excludes starred messages from retention processing. This is on by default.
 
-```text
-[Retention Manager]
-```
+Expired messages always move to Trash; there is no permanent-delete option.
 
-The administration page updates the subject example as the user types.
+## Schedule
 
-### Notification email retention period
-
-Controls the retention label applied to generated notifications. The default is `1d`, producing `Retention/1d` when the default root is used.
-
-## Label settings
-
-### Root retention label
-
-The parent label beneath which valid policies are recognized. The default is `Retention`.
-
-Changing the root renames the existing root and child labels. Existing Gmail filters follow the renamed labels because they use the same Gmail label IDs.
-
-### Starter retention labels
-
-Comma-separated child-label suffixes created only when the root label does not already exist. The defaults are `7d` and `1m`.
-
-Adding a suffix here does not continuously maintain that label. These values are used only when initializing a missing root-label structure.
-
-### System-notification label
-
-The internal child label used to prevent notification loops. The default is `_System`.
-
-### Label color
-
-The `_System` label is red by default. Select another Gmail-supported color, or select **Reset color** to restore Gmail's default uncolored label appearance.
-
-### Archive on label
-
-When enabled, directly retention-labeled Inbox messages are archived before expiration. See [Retention Labels and Processing](Retention-Labels-and-Processing).
-
-## Schedule settings
-
-Controls whether scheduled scans are enabled, their frequency, the approximate daily run time when applicable, and the saved time zone.
-
-The panel also reports trigger health and provides a repair action when the installed triggers do not match the saved schedule.
+Controls whether automatic scans are enabled, their frequency, approximate daily time when applicable, and saved time zone. **Repair Schedule** replaces missing, duplicate, or unhealthy managed triggers.
 
 See [Schedules and Time Zones](Schedules-and-Time-Zones).
 
-## Settings backups
+## Notifications
 
-The application can create named backups of the current user settings. Use backups before making significant changes or testing a different configuration.
+Controls the deletion-summary subject prefix and the retention period applied to generated Retention Manager notifications.
 
-Available actions include:
+## Labels & Appearance
 
-- Create a backup
-- Review backup details
-- Restore a backup
-- Delete an unwanted backup
-- Export settings when offered by the interface
+- **Root retention label:** Parent beneath which policy labels are recognized; default `Retention`.
+- **Starter labels:** Child suffixes created only when the root label does not exist; defaults `7d` and `1m`.
+- **System-notification label:** Internal child label that prevents notification loops; default `_System`.
+- **System-label color:** A Gmail-supported color palette, including reset to Gmail's uncolored default.
 
-Restoring a backup validates the saved settings before making them active. Schedule changes may require the managed trigger to be updated separately through Schedule settings.
+Changing the root renames existing managed labels in place, so Gmail filters continue using the same label IDs.
 
-## System settings
+## System Settings
 
-### Verbose logging
+- **Check for updates:** Requests public release information from GitHub during retention processing.
+- **Verbose diagnostic logging:** Adds troubleshooting details to Apps Script logs. Leave it off during normal use because logs may contain message subjects, label names, and IDs.
 
-Adds detailed diagnostic information to Apps Script execution logs. It should normally remain off because logs may contain message subjects, label names, and conversation IDs.
+## Settings Backups
 
-### Check for updates
+Create named backups, inspect their details, restore or delete a selected backup, and export a backup as JSON. The export email identifies the backup date, time, and change type.
 
-Allows the application to check the public GitHub Releases API for a newer published version. See [Notifications and Update Checks](Notifications-and-Update-Checks).
+To import an external backup, paste its JSON into **Paste backup JSON**. Native Gmail add-on cards do not provide a local file-picker widget.
+
+The delete confirmation identifies the selected backup before permanent removal.
+
+## Filter Cleanup
+
+Analyzes simple Gmail filters and suggests safe combinations when filters apply the same retention action. Review every proposal before approving it. See [Gmail Filters and Filter Cleanup](Gmail-Filters-and-Filter-Cleanup).
+
+## Help & Diagnostics
+
+Displays version and support links, saved state information, and actions intended for troubleshooting.
 
 ## Saving changes
 
-The settings page validates recognized fields before saving. Invalid retention periods, empty required labels, unknown color values, and incompatible configuration data are rejected before Gmail is changed.
-
-Use:
-
-- **Save changes** to validate and store modified settings.
-- **Discard changes** to restore the last loaded values.
-- **Save schedule** for schedule-specific changes.
-
-Closing the page with unsaved changes discards those browser-only edits.
+Each settings page validates its own fields. Selecting **Save Changes** updates User Properties and refreshes the card. Gmail add-on actions are server calls, so a short loading indicator is normal even for a small settings change.
 
 ## Where settings are stored
 
-User settings are stored in the Apps Script project’s Script Properties under `GMAIL_RETENTION_CONFIG`. They are separate from the replaceable source files and normally survive a routine source update.
+Settings, backups, progress, and recovery state are stored per user in Apps Script **User Properties**. They are separate from the replaceable source files and normally survive a routine source update.
 
-The application validates the complete stored configuration whenever it is loaded. Invalid or unsupported data stops processing before Gmail is changed rather than silently reverting to defaults.
+When an older installation first runs version 0.8.0, application-owned values are copied from the former Script Properties store to User Properties and the old copies are removed. The existing installation is initially assigned Thread mode to preserve its earlier behavior.
 
-Normal users should change settings through the sidebar or administration page instead of editing Script Properties.
+User Properties are managed by the application and are not edited from the Apps Script Project Settings page. Use the sidebar pages instead. Invalid or unsupported stored data stops processing before Gmail is changed rather than silently reverting to defaults.

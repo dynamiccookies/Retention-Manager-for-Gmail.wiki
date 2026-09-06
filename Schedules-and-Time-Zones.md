@@ -1,13 +1,13 @@
-Retention Manager uses a managed Apps Script trigger to run scans automatically. The schedule can be created, changed, repaired, or disabled from the Gmail sidebar or Advanced Settings.
+Retention Manager uses a managed Apps Script trigger to run scans automatically. The schedule can be created, changed, repaired, or disabled from the Gmail card's **Schedule** page.
 
 ## Retention period versus scan frequency
 
 These are separate concepts:
 
-- A retention period determines when a labeled conversation becomes eligible for Trash.
-- A schedule determines when the application checks for eligible conversations.
+- A retention period determines when a labeled message or thread becomes eligible for Trash.
+- A schedule determines when the application checks for eligible items.
 
-A `Retention/12hrs` label does not run the application every 12 hours. If the scan runs daily, the conversation is processed during the first daily scan after the 12-hour period has expired.
+A `Retention/12hrs` label does not run the application every 12 hours. If the scan runs daily, eligible items are processed during the first daily scan after the 12-hour period has expired.
 
 ## Google trigger windows
 
@@ -35,7 +35,7 @@ More frequent scans consume more Apps Script and Gmail API quota. Running more o
 
 ## Initial time zone
 
-When no schedule has been configured, the administration page uses the browser's current time zone and the Gmail add-on uses the time zone provided by Google.
+When no schedule has been configured, the Gmail add-on uses the time zone provided by Google.
 
 The project manifest uses `Etc/UTC` only as a technical fallback. It is not intended to become every user’s operating time zone.
 
@@ -56,45 +56,35 @@ Temporary travel normally requires no change. Keeping the saved home time zone p
 
 If the move is permanent:
 
-1. Open Advanced Settings.
-2. Expand **Schedule settings**.
-3. Select the new time zone.
-4. Save the schedule.
-5. Confirm the next-run range.
+1. Open **Schedule** in the Gmail card.
+2. Select the new time zone.
+3. Save the schedule.
+4. Confirm the next-run range.
 
 ## Change the schedule
 
-From the Gmail sidebar:
-
-1. Change the frequency or daily run time.
-2. Confirm the time zone.
-3. Select **Save Settings**.
-
-From Advanced Settings:
-
-1. Expand **Schedule settings**.
-2. Change the enabled state, frequency, run time, or time zone.
-3. Select **Save schedule**.
+1. Open **Schedule**.
+2. Change the enabled state, frequency, daily run time, or time zone.
+3. Select **Save Changes**.
 
 The application replaces its managed trigger only when schedule settings require a change or the current trigger is unhealthy.
 
 ## Disable automatic scans
 
-1. Turn off **Schedule → Enabled**.
-2. Save the schedule.
+1. Open **Schedule**.
+2. Turn off **Enable automatic scans**.
+3. Select **Save Changes**.
 
-Disabling the schedule removes the managed time-driven trigger. Settings and Gmail labels remain available, and **Run Now** can still start a manual scan.
+Disabling the schedule removes the managed time-driven trigger. Settings and Gmail labels remain available, and **Run Retention Scan** can still start a manual scan.
 
 ## Repair a schedule
 
-Advanced Settings reports duplicate, missing, obsolete, or otherwise unhealthy managed triggers. Select **Repair schedule** to replace them with one trigger matching the saved configuration.
+The Schedule page reports duplicate, missing, obsolete, or otherwise unhealthy managed triggers. Select **Repair Schedule** to replace them with one trigger matching the saved configuration.
 
-Saving sidebar settings also repairs an unhealthy schedule when scheduling is enabled.
+## Run Retention Scan
 
-## Run Now
-
-**Run Now** queues a one-time background trigger so the sidebar action does not exceed the shorter execution limit applied to add-on interactions.
+**Run Retention Scan** queues a one-time background trigger so the card action does not exceed the shorter execution limit applied to add-on interactions.
 
 The runtime status progresses through states such as Queued, Running, Success, Warning, Error, or Skipped. Refresh the sidebar to see the current elapsed time and result.
 
-The application prevents a second administration-page or sidebar request from starting while another run is queued or running.
+The application prevents a second request from starting while another run is queued or running.

@@ -4,15 +4,22 @@ No. It moves eligible active messages to Gmail Trash. Gmail controls permanent d
 
 ## Does a retention label apply to one message or the entire conversation?
 
-The entire Gmail conversation. Gmail labels are conversation-based in this workflow, so every active message in the labeled conversation is governed by the winning policy.
+The user chooses:
+
+- **Message mode** evaluates each directly labeled message independently and is the default for new installations.
+- **Thread mode** applies the newest-message retention clock to the entire conversation.
 
 ## What happens when someone replies to an old conversation?
 
-Expiration is recalculated from the newest message. A new reply resets the retention clock for the entire conversation.
+In Message mode, the older directly labeled message keeps its own expiration date and the new reply stays active unless it also receives a retention label. In Thread mode, the reply becomes the newest message and resets the conversation's retention clock.
 
-## What happens when a conversation has multiple retention labels?
+## What happens when multiple retention labels apply?
 
-The application calculates the real expiration time for every valid policy and keeps the one that expires latest. Shorter or equivalent policies are removed.
+The policy that expires latest wins. In Message mode, a message moves only after every policy directly applying to it has expired. Thread mode can also remove redundant shorter or equivalent labels.
+
+## Why use Message mode?
+
+It matches the common use case of automatically cleaning up independent notifications, advertisements, one-time codes, and other non-conversational mail. Its query-first scan also avoids the expensive complete-thread read required for every Thread-mode candidate.
 
 ## Does `m` mean minutes or months?
 
@@ -20,82 +27,52 @@ The application calculates the real expiration time for every valid policy and k
 
 ## Can I create my own retention periods?
 
-Yes. Create a Gmail child label beneath the saved root using a positive number and supported unit, such as `Retention/45d` or `Retention/18 months`. The available policies are not limited to the starter labels.
+Yes. Create a Gmail child label beneath the saved root using a positive number and supported unit, such as `Retention/45d` or `Retention/18 months`.
 
-## Can I change the root label?
-
-Yes. Change it from the Gmail sidebar or Advanced Settings.
-
-## Will renaming the root label break existing Gmail filters?
+## Will changing the root label break Gmail filters?
 
 No. The application renames the existing root and child labels. Gmail filters continue referring to the same label IDs.
 
-## Why were the starter labels not created?
+## Why were starter labels not created?
 
-They are created only when the root label does not exist. If the root already exists, the application assumes the label structure was customized and does not add starter labels.
+They are created only when the root label does not exist. If the root already exists, the application assumes the structure was customized.
 
 ## How exact is the scheduled run time?
 
-It is approximate. Apps Script chooses a time within the trigger window displayed by the sidebar.
-
-## Which time zone does the application use?
-
-It uses the time zone saved with the schedule for triggers, displayed timestamps, and calendar-based retention calculations.
-
-## What happens when I travel to another time zone?
-
-The saved time zone remains unchanged. This prevents temporary travel from shifting the schedule or calendar calculations. Change it manually after a permanent move.
+It is approximate. Apps Script chooses a time within the trigger window displayed by the card.
 
 ## Can I use the application without an automatic schedule?
 
-Yes. Disable the schedule and use **Run Now** when needed. Automatic processing will not occur while the schedule is disabled.
+Yes. Disable automatic scans and use **Run Retention Scan** when needed.
 
-## Can I start more than one scan?
+## Why does a scan say it is paused?
 
-The application prevents another administration-page or sidebar scan from starting while one is queued or running.
+Gmail applies a rolling per-user quota. Retention Manager temporarily pauses after a quota rejection and resumes automatically after the approximate delay displayed on the card. No intervention is needed during that wait.
+
+## Why is there a Continue Retention Scan button?
+
+The run saved its progress before reaching an execution boundary or recoverable interruption. Continuing resumes from the checkpoint rather than starting over.
+
+## Why are “messages moved” and “notifications cleaned up” separate?
+
+Only ordinary messages belong in the deletion summary. Expired Retention Manager notifications are removed silently to prevent notification loops, so the card reports them separately.
+
+## Why does saving a setting briefly show a spinner?
+
+Native Gmail card actions run on the Apps Script server. Even a small save must invoke the server and rebuild the updated card.
 
 ## Why does the application need Gmail permissions?
 
-It must read labels and message metadata, apply and remove labels, move eligible messages to Trash, restore messages to the Inbox during recovery, send summaries, and manage filters only when the user explicitly uses Filter cleanup.
-
-See [Permissions, Privacy, and Security](Permissions-Privacy-and-Security).
+It must read labels and metadata, apply or remove labels, move eligible messages to Trash, send summaries, and manage filters only when the user explicitly uses Filter Cleanup. See [Permissions, Privacy, and Security](Permissions-Privacy-and-Security).
 
 ## Is email information sent to GitHub?
 
-No. Update checking sends a request for public release information. It does not transmit email content or mailbox metadata.
+No. Optional update checking requests public release information without sending Gmail content or mailbox metadata.
 
-## Can I disable update checks?
+## Can I update the source without losing settings?
 
-Yes. Turn off **Check for updates** under System settings.
+Yes. Settings are stored in User Properties separately from replaceable source files. Install all files from the same release and reinstall the test deployment when directed by the release instructions.
 
-## Can I use Advanced Settings while signed into multiple Google accounts?
+## Do I need an HTML admin page or web-app deployment?
 
-Not reliably. Google Apps Script may select the wrong account and show a Drive access-error page. Sign out of other accounts or use a private window signed into only the installation owner’s account.
-
-## Are settings preserved during an update?
-
-Yes. Settings are stored in Script Properties separately from the replaceable source files. Use all files from the same release and update the existing web-app deployment.
-
-## Can the application update its own source code?
-
-No. A script cannot replace the files in its own Apps Script project without broader project-management access and a separate Google Cloud setup. Manual installations must follow the documented update process.
-
-## What happens after uninstalling?
-
-Scheduled processing stops after its trigger is removed, but uninstalling does not restore messages already in Trash or remove Gmail labels and filters automatically.
-
-## Can filter merges be undone?
-
-The most recent saved merge can be undone from Filter cleanup. The application also downloads a JSON backup of the original filter definitions.
-
-## Why does the application create `_System`?
-
-It temporarily identifies the application’s own notification conversations so their later expiration does not generate another notification and create an endless loop.
-
-## Why is the `_System` label red?
-
-Red is the application default so the temporary internal label is recognizable. Choose another supported color or reset it to Gmail’s default appearance under Label settings.
-
-## Why did one run send several deletion summaries?
-
-Large reports are divided into multiple emails to stay within safe message and table sizes. Each email identifies its part number and the total deleted-message count.
+No. Version 0.8.0 places all administration in native Gmail add-on cards.

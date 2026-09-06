@@ -10,7 +10,7 @@ Example subject:
 [Retention Manager] 12 messages deleted
 ```
 
-The subject prefix can be changed in Advanced Settings.
+The subject prefix can be changed under **Notifications**.
 
 ## Summary contents
 
@@ -23,7 +23,7 @@ The HTML summary includes:
 | Received | Original message date and time |
 | Retention | Winning policy that caused expiration |
 
-The footer links to Advanced Settings, the project repository, and the installed release.
+The footer links to the project repository and installed release.
 
 ## Large summaries
 
@@ -87,13 +87,12 @@ The update check:
 - Does not block retention processing when GitHub is unavailable
 - Sends no Gmail content or mailbox metadata to GitHub
 
-Administration-page loading and settings changes do not wait for GitHub. Update information is requested separately after the main page data loads.
+Card loading and settings changes do not wait for GitHub. Update information is requested during retention processing.
 
 ## Disable update checks
 
-1. Open Advanced Settings.
-2. Expand **System settings**.
-3. Turn off **Check for updates**.
-4. Save changes.
+1. Open **System Settings** in the Gmail card.
+2. Turn off **Check for updates**.
+3. Save changes.
 
 Disabling the setting affects only release checks and update notices. It does not disable retention scans or deletion summaries.

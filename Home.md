@@ -1,15 +1,15 @@
 Retention Manager for Gmail™ automatically moves Gmail messages to Trash after a retention period defined by a Gmail label.
 
-Gmail filters decide **which conversations receive a retention policy**. Retention Manager decides **when those conversations expire**.
+Gmail filters decide **which messages receive a retention policy**. Retention Manager decides **when those messages expire**.
 
 > [!IMPORTANT]
-> Retention policies apply to entire Gmail conversations. A new reply resets the retention clock for the conversation. The application moves expired active messages to Trash; it does not permanently delete them.
+> New installations use **Message mode**, which evaluates each directly labeled message independently. **Thread mode** remains available when a user wants the newest message to control the entire conversation. The application moves eligible messages to Trash; it does not permanently delete them.
 
 ## Start here
 
 - [Install Retention Manager](Installation)
 - [Configure and run your first scan](Getting-Started)
-- [Learn how retention labels work](Retention-Labels-and-Processing)
+- [Learn how retention labels and processing modes work](Retention-Labels-and-Processing)
 - [Create Gmail filters](Gmail-Filters-and-Filter-Cleanup)
 - [Troubleshoot a problem](Troubleshooting)
 - [Read frequently asked questions](Frequently-Asked-Questions)
@@ -18,15 +18,15 @@ Gmail filters decide **which conversations receive a retention policy**. Retenti
 
 - Recognize retention periods expressed in minutes, hours, days, weeks, calendar months, or calendar years
 - Process messages labeled manually, by Gmail filters, or in bulk
-- Run on a managed schedule or when the user selects **Run Now**
-- Resolve multiple retention policies by keeping the policy that expires latest
+- Choose independent **Message mode** or conversation-aware **Thread mode**
+- Run on a managed schedule or when the user selects **Run Retention Scan**
+- Resolve multiple retention policies by using the policy that expires latest
 - Move expired active messages to Trash without reprocessing messages already there
 - Send deletion summaries with direct links to trashed Gmail conversations
-- Clean up its own notification messages and temporary system label
+- Clean up its own expired notification messages without creating notification loops
 - Suggest safe combinations of simple Gmail filters that perform the same retention action
 - Preserve validated settings and backups across source-code updates
-- Display status and schedule controls in the Gmail sidebar
-- Provide a private administration page for complete configuration and diagnostics
+- Display status, live progress, settings, backups, filter cleanup, and diagnostics in the Gmail sidebar
 
 ## Documentation
 

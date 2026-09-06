@@ -1,4 +1,4 @@
-Retention Manager processes only Gmail conversations carrying a valid retention-policy label beneath the configured root label.
+Retention Manager processes Gmail messages carrying a valid retention-policy label beneath the configured root label.
 
 ## Label format
 
@@ -13,52 +13,36 @@ The default root is `Retention`. A valid policy label combines that root, a slas
 | Months | `Retention/1m`, `Retention/6 months` | `m`, `mo`, `mos`, `mon`, `mons`, `month`, `months` |
 | Years | `Retention/1y`, `Retention/2 years` | `y`, `yr`, `yrs`, `year`, `years` |
 
-Matching is not case-sensitive, and spaces between the number and unit are optional.
+Matching is not case-sensitive, and spaces between the number and unit are optional. The single-letter alias `m` means **month**; use `min` or a longer alias for minutes.
 
-## Minutes versus months
+## Processing modes
 
-The single-letter alias `m` always means **month**. Use `min`, `mins`, `minute`, or `minutes` for minutes.
+### Message mode — Recommended
 
-This avoids interpreting a label intended for months as a dangerously short retention period.
+Each directly labeled active message is evaluated independently from its own received date.
 
-## Custom root labels
+- A new reply does not reset an older message's clock.
+- A new reply remains active unless it independently receives a retention label, such as from a Gmail filter.
+- A message already in Trash is not processed again.
+- This mode uses Gmail list queries to find expired candidates before performing detailed work, making it the more efficient choice for notification mail, advertisements, one-time codes, and similar clutter.
 
-Changing the root replaces the word `Retention` in every managed label. For example, a root of `Email Cleanup` recognizes:
+### Thread mode
 
-```text
-Email Cleanup/7d
-Email Cleanup/30 days
-Email Cleanup/6 months
-```
+The newest message controls the entire labeled conversation.
 
-Starter labels, notification labels, system labels, and policy parsing are derived from the saved root label.
+- A new reply resets the retention clock for the conversation.
+- When the conversation expires, its eligible active messages are moved to Trash.
+- This mode is useful when the user wants to preserve a conversation as a unit, but inspecting complete threads uses more Gmail API quota.
 
-Changing the root through the sidebar or administration page renames the existing Gmail label and its child labels. Because Gmail filters refer to label IDs, existing filters continue applying the renamed labels.
-
-## Conversation-level behavior
-
-Gmail labels operate at the conversation level. When one message in a conversation receives a retention label, the policy applies to every active message in that conversation.
-
-Expiration is calculated from the newest message. A new reply changes the newest-message date and resets the retention clock for the entire conversation.
-
-This protects active conversations from expiring according to the date of an older message.
+New installations default to Message mode. Installations upgraded from an earlier release initially stay in Thread mode to preserve their previous behavior.
 
 ## Multiple retention labels
 
-When a conversation has more than one valid retention label, the application calculates the actual expiration timestamp for each policy. The policy that expires latest wins.
+The policy that expires latest wins.
 
-All shorter or equivalent policies are removed automatically.
+In Message mode, all policies directly applying to the candidate message must be expired before it can move to Trash. In Thread mode, expiration timestamps are calculated from the newest message and redundant shorter or equivalent labels can be removed.
 
-For example:
-
-```text
-Retention/1 month
-Retention/45 days
-```
-
-The application does not assume one month equals 30 days. It calculates both dates from the newest message date. In most cases, 45 days expires later and remains while the one-month label is removed.
-
-Equivalent policies are resolved consistently. `Retention/60min` and `Retention/1h` expire at the same time, so one stable winner remains and the duplicate policy is removed.
+For example, `Retention/1 month` and `Retention/45 days` use calendar-aware calculations rather than assuming a month is 30 days.
 
 ## Date and time calculations
 
@@ -66,38 +50,37 @@ Equivalent policies are resolved consistently. `Retention/60min` and `Retention/
 - **Days and weeks** use calendar-day arithmetic.
 - **Months and years** use calendar-aware arithmetic.
 
-Calendar calculations use the time zone saved with the schedule. Months and years are not converted into fixed numbers of days. If the target month does not contain the original day, the date is clamped to the last valid day. One month after January 31 is therefore the last valid day of February.
-
-## When processing occurs
-
-The retention period determines when a conversation becomes eligible. The scan schedule determines when eligibility is checked.
-
-A 12-hour policy paired with a daily schedule can remain in Gmail until the next daily run. Select a scan frequency appropriate for the shortest policies in use.
+Calendar calculations use the saved schedule time zone. If a target month does not contain the original day, the date is clamped to the last valid day.
 
 ## What happens at expiration
 
-For an expired conversation, the application:
+For each eligible item, the application:
 
-1. Confirms that Gmail metadata can be read safely.
-2. Resolves the winning retention policy.
-3. Records the messages needed for the deletion summary.
-4. Moves active messages to Trash.
-5. Skips messages already in Trash.
-6. Removes managed retention labels when appropriate.
-7. Sends a deletion summary for ordinary messages moved during the run.
+1. Identifies expired candidates with Gmail list queries.
+2. Resolves multiple retention policies.
+3. Saves recoverable report data before changing Gmail.
+4. Moves eligible active messages to Trash.
+5. Uses the Trash response for summary metadata and performs a separate metadata request only when required information is missing.
+6. Sends a deletion summary for ordinary messages moved during the run.
 
-The application does not permanently delete messages. Gmail controls how long messages remain in Trash and when they are permanently deleted.
+The application does not permanently delete messages. Gmail controls permanent deletion from Trash.
 
-## Mixed Inbox and Trash conversations
+## Result counts and notification cleanup
 
-A conversation may contain some messages already in Trash and other active messages. The application processes messages individually in this situation:
+The home card reports ordinary messages moved to Trash separately from expired Retention Manager notifications cleaned up. Only ordinary messages appear in the deletion-summary subject and body, so the visible scan count and email count are not misleadingly combined.
 
-- Messages already in Trash are not processed again.
-- Eligible active messages can still be moved to Trash.
-- The deletion summary includes only messages newly moved by the current run.
+Generated notifications are cleaned up silently when they expire. This prevents a delete-notify-delete loop.
 
 ## Archive on label
 
-When **Archive on label** is enabled, the application removes the Inbox label from directly retention-labeled active messages before they expire. This is a message-level operation, so unrelated messages in the same conversation are not archived solely because another message received a retention label.
+When **Archive when a retention label is applied** is enabled, directly retention-labeled active messages have the Inbox label removed before expiration. It is off by default.
 
-Archive warnings are recorded without hiding the main retention result. Review **Last recorded error** in Advanced Settings if a run completes with archive warnings.
+## Protect starred messages
+
+When **Protect starred messages** is enabled, starred messages are excluded from retention processing. It is on by default.
+
+## Quota pauses and continuation
+
+Gmail applies rolling per-user quota limits. When a request reaches that limit, Retention Manager temporarily pauses and resumes automatically after the displayed approximate delay. The delay is rounded up to the next five seconds.
+
+The application also checkpoints progress for safe continuation after an interruption or execution-time boundary. A continuation does not start the scan over or re-trash already completed messages.

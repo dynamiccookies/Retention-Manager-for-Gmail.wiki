@@ -18,7 +18,7 @@ Example: retain messages from `example.com` for seven days.
 7. Optionally select **Also apply filter to matching conversations**.
 8. Select **Create filter**.
 
-The filter controls which conversations receive the policy. Retention Manager controls when they expire.
+The filter controls which messages receive the policy. Retention Manager controls when they expire under the selected processing mode.
 
 ## Apply policies to existing messages
 
@@ -40,11 +40,11 @@ Before creating a filter:
 - Review both recent and older matches.
 - Confirm that the retention period is appropriate for every result.
 - Avoid short periods for messages that may require a reply or recordkeeping.
-- Remember that a policy applies to the entire conversation.
+- Confirm that the selected processing mode matches the intended behavior. Message mode treats each directly labeled message independently; Thread mode uses the newest message for the whole conversation.
 
 ## Filter cleanup
 
-Advanced Settings includes a Contacts-style **Filter cleanup** panel. It identifies simple filters that perform the same retention action and can be combined safely.
+The Gmail card includes a dedicated **Filter Cleanup** page. It identifies simple filters that perform the same retention action and can be combined safely.
 
 The analysis is loaded only when the panel is opened or refreshed.
 
